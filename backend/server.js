@@ -82,8 +82,42 @@ const teamMembers = [
   { nama: "Yafi Alifudin Pranaja", nim: "103012400222" },
 ];
 
+// Nomor ID tertinggi yang pernah dihapus, supaya ID lama tidak dipakai ulang oleh data baru.
+const idTerhapus = {};
+
+function tandaiIdTerhapus(id) {
+  const [, prefix, nomor] = String(id).match(/^(.*?)(\d+)$/) || [];
+  if (nomor) idTerhapus[prefix] = Math.max(idTerhapus[prefix] || 0, parseInt(nomor, 10));
+}
+
+// Samakan format No. HP (spasi, strip, +62) sebelum dibandingkan.
+function normalHp(no_hp) {
+  const digit = String(no_hp || "").replace(/\D/g, "").replace(/^62/, "0");
+  return digit || String(no_hp || "").trim();
+}
+
+function noHpDipakai(no_hp, kecualiNasabahId = null) {
+  const hp = normalHp(no_hp);
+  return (
+    db.nasabah.some((n) => n.id !== kecualiNasabahId && normalHp(n.no_hp) === hp) ||
+    db.users.some((u) => (!kecualiNasabahId || u.nasabah_id !== kecualiNasabahId) && normalHp(u.no_hp) === hp)
+  );
+}
+
+// Tanggal harus berformat YYYY-MM-DD dan benar-benar ada di kalender.
+function tanggalValid(tanggal) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return false;
+  const d = new Date(`${tanggal}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === tanggal;
+}
+
+// Berat dibulatkan ke 2 desimal dulu, supaya berat tersimpan dan poin selalu cocok.
+function bulatkanBerat(berat) {
+  return Number(Number(berat).toFixed(2));
+}
+
 function nextId(list, prefix, padLen = 3) {
-  let max = 0;
+  let max = idTerhapus[prefix] || 0;
   for (const item of list) {
     const match = String(item.id || "").match(/(\d+)$/);
     if (match) {
@@ -92,6 +126,16 @@ function nextId(list, prefix, padLen = 3) {
     }
   }
   return `${prefix}${String(max + 1).padStart(padLen, "0")}`;
+}
+
+// Saldo nasabah setelah poin sebuah setoran ditarik kembali (dan diganti poinPengganti).
+// Hasil negatif berarti sebagian poinnya sudah ditukar, jadi koreksi harus ditolak.
+function saldoSetelahKoreksi(nasabah, poinLama, poinPengganti = 0) {
+  return nasabah.total_poin - poinLama + poinPengganti;
+}
+
+function pesanPoinSudahDitukar(setoran, nasabah) {
+  return `Setoran ${setoran.id} tidak bisa diubah/dihapus karena poinnya sudah ditukar. Saldo ${nasabah.nama}: ${nasabah.total_poin.toLocaleString("id-ID")} poin.`;
 }
 
 function enrichSetoran(s) {
@@ -174,7 +218,7 @@ app.post("/api/auth/register", (req, res) => {
       error: "Nama minimal 2 karakter, No. HP minimal 8 digit, dan kata sandi minimal 6 karakter.",
     });
   }
-  if (db.users.some((u) => u.no_hp === no_hp)) {
+  if (noHpDipakai(no_hp)) {
     return res.status(409).json({ error: "No. HP sudah terdaftar." });
   }
 
@@ -225,6 +269,9 @@ app.post("/api/nasabah", (req, res) => {
   if (!nama || !no_hp) {
     return res.status(400).json({ error: "Nama dan No. Telepon wajib diisi." });
   }
+  if (noHpDipakai(no_hp)) {
+    return res.status(409).json({ error: "No. HP sudah terdaftar." });
+  }
   const item = {
     id: nextId(db.nasabah, "NSB-", 3),
     nama,
@@ -240,8 +287,19 @@ app.put("/api/nasabah/:id", (req, res) => {
   const item = db.nasabah.find((n) => n.id === req.params.id);
   if (!item) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
 
+  const noHpBaru = String(req.body.no_hp ?? "").trim() || item.no_hp;
+  if (normalHp(noHpBaru) !== normalHp(item.no_hp) && noHpDipakai(noHpBaru, item.id)) {
+    return res.status(409).json({ error: "No. HP sudah terdaftar." });
+  }
+
   if (req.body.nama !== undefined) item.nama = String(req.body.nama).trim() || item.nama;
-  if (req.body.no_hp !== undefined) item.no_hp = String(req.body.no_hp).trim() || item.no_hp;
+  item.no_hp = noHpBaru;
+  // Akun login nasabah ikut memakai nama dan No. HP terbaru.
+  const akun = db.users.find((u) => u.nasabah_id === item.id);
+  if (akun) {
+    akun.nama = item.nama;
+    akun.no_hp = item.no_hp;
+  }
   if (req.body.alamat !== undefined) item.alamat = String(req.body.alamat).trim() || "-";
   if (req.body.total_poin !== undefined && Number.isFinite(Number(req.body.total_poin))) {
     item.total_poin = Math.max(0, Number(req.body.total_poin));
@@ -253,6 +311,13 @@ app.delete("/api/nasabah/:id", (req, res) => {
   const idx = db.nasabah.findIndex((n) => n.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
   const [removed] = db.nasabah.splice(idx, 1);
+  tandaiIdTerhapus(removed.id);
+  // Akun login milik nasabah ini ikut dihapus.
+  db.users = db.users.filter((u) => {
+    if (u.nasabah_id !== removed.id) return true;
+    tandaiIdTerhapus(u.id);
+    return false;
+  });
   res.json({ message: "Nasabah dihapus", data: removed });
 });
 
@@ -295,6 +360,7 @@ app.delete("/api/kategori/:id", (req, res) => {
   const idx = db.kategori_sampah.findIndex((k) => k.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Kategori tidak ditemukan." });
   const [removed] = db.kategori_sampah.splice(idx, 1);
+  tandaiIdTerhapus(removed.id);
   res.json({ message: "Kategori dihapus", data: removed });
 });
 
@@ -307,7 +373,7 @@ app.get("/api/setoran", (req, res) => {
 app.post("/api/setoran", (req, res) => {
   const nasabah_id = String(req.body.nasabah_id || "").trim();
   const kategori_id = String(req.body.kategori_id || "").trim();
-  const berat_kg = Number(req.body.berat_kg);
+  const berat_kg = bulatkanBerat(req.body.berat_kg);
   const tanggal = String(req.body.tanggal || new Date().toISOString().slice(0, 10));
 
   const nasabah = db.nasabah.find((n) => n.id === nasabah_id);
@@ -316,7 +382,10 @@ app.post("/api/setoran", (req, res) => {
   if (!nasabah) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
   if (!kategori) return res.status(404).json({ error: "Kategori sampah tidak ditemukan." });
   if (!Number.isFinite(berat_kg) || berat_kg <= 0) {
-    return res.status(400).json({ error: "Berat (kg) harus berupa angka lebih dari 0." });
+    return res.status(400).json({ error: "Berat (kg) harus berupa angka minimal 0,01." });
+  }
+  if (!tanggalValid(tanggal)) {
+    return res.status(400).json({ error: "Tanggal tidak valid. Gunakan format YYYY-MM-DD." });
   }
 
   const poin_didapat = Math.round(berat_kg * kategori.poin_per_kg);
@@ -324,7 +393,7 @@ app.post("/api/setoran", (req, res) => {
     id: nextId(db.setoran, "SET-", 3),
     nasabah_id,
     kategori_id,
-    berat_kg: Number(berat_kg.toFixed(2)),
+    berat_kg,
     poin_didapat,
     tanggal,
   };
@@ -347,8 +416,8 @@ app.put("/api/setoran/:id", (req, res) => {
 
   const newNasabahId = req.body.nasabah_id !== undefined ? String(req.body.nasabah_id).trim() : setoran.nasabah_id;
   const newKategoriId = req.body.kategori_id !== undefined ? String(req.body.kategori_id).trim() : setoran.kategori_id;
-  const newBerat = req.body.berat_kg !== undefined ? Number(req.body.berat_kg) : setoran.berat_kg;
-  const newTanggal = req.body.tanggal !== undefined ? String(req.body.tanggal).trim() : setoran.tanggal;
+  const newBerat = req.body.berat_kg !== undefined ? bulatkanBerat(req.body.berat_kg) : setoran.berat_kg;
+  const newTanggal = String(req.body.tanggal ?? "").trim() || setoran.tanggal;
 
   const newNasabah = db.nasabah.find((n) => n.id === newNasabahId);
   const newKategori = db.kategori_sampah.find((k) => k.id === newKategoriId);
@@ -356,19 +425,26 @@ app.put("/api/setoran/:id", (req, res) => {
   if (!newNasabah) return res.status(404).json({ error: "Nasabah baru tidak ditemukan." });
   if (!newKategori) return res.status(404).json({ error: "Kategori baru tidak ditemukan." });
   if (!Number.isFinite(newBerat) || newBerat <= 0) {
-    return res.status(400).json({ error: "Berat (kg) harus lebih dari 0." });
+    return res.status(400).json({ error: "Berat (kg) harus berupa angka minimal 0,01." });
+  }
+  if (!tanggalValid(newTanggal)) {
+    return res.status(400).json({ error: "Tanggal tidak valid. Gunakan format YYYY-MM-DD." });
   }
 
-  if (oldNasabah) {
-    oldNasabah.total_poin = Math.max(0, oldNasabah.total_poin - oldPoin);
-  }
   const newPoin = Math.round(newBerat * newKategori.poin_per_kg);
+  if (oldNasabah) {
+    const saldoBaru = saldoSetelahKoreksi(oldNasabah, oldPoin, oldNasabah === newNasabah ? newPoin : 0);
+    if (saldoBaru < 0) {
+      return res.status(409).json({ error: pesanPoinSudahDitukar(setoran, oldNasabah) });
+    }
+    oldNasabah.total_poin = saldoBaru;
+  }
+  if (oldNasabah !== newNasabah) newNasabah.total_poin += newPoin;
   setoran.nasabah_id = newNasabahId;
   setoran.kategori_id = newKategoriId;
-  setoran.berat_kg = Number(newBerat.toFixed(2));
+  setoran.berat_kg = newBerat;
   setoran.poin_didapat = newPoin;
-  setoran.tanggal = newTanggal || setoran.tanggal;
-  newNasabah.total_poin += newPoin;
+  setoran.tanggal = newTanggal;
 
   res.json({ message: `Setoran ${setoran.id} diperbarui dan poin disesuaikan`, data: enrichSetoran(setoran) });
 });
@@ -377,11 +453,17 @@ app.delete("/api/setoran/:id", (req, res) => {
   const idx = db.setoran.findIndex((s) => s.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Setoran tidak ditemukan." });
 
-  const [removed] = db.setoran.splice(idx, 1);
-  const nasabah = db.nasabah.find((n) => n.id === removed.nasabah_id);
+  const target = db.setoran[idx];
+  const nasabah = db.nasabah.find((n) => n.id === target.nasabah_id);
   if (nasabah) {
-    nasabah.total_poin = Math.max(0, nasabah.total_poin - removed.poin_didapat);
+    const saldoBaru = saldoSetelahKoreksi(nasabah, target.poin_didapat);
+    if (saldoBaru < 0) {
+      return res.status(409).json({ error: pesanPoinSudahDitukar(target, nasabah) });
+    }
+    nasabah.total_poin = saldoBaru;
   }
+  const [removed] = db.setoran.splice(idx, 1);
+  tandaiIdTerhapus(removed.id);
   res.json({ message: `Setoran ${removed.id} dihapus dan poin disesuaikan`, data: removed });
 });
 
