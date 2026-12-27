@@ -4,6 +4,7 @@
   <title>Masuk &amp; Daftar — EcoBank</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="theme.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +12,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-screen bg-light-surface flex items-center justify-center p-gutter-md sm:p-gutter-xl">
+  <button type="button" data-theme-toggle class="absolute top-4 right-4 z-10 inline-flex items-center gap-gutter-sm px-4 py-2 rounded-full bg-light-surface-container-highest text-light-on-surface hover:bg-light-outline-variant font-label text-label-sm transition-colors duration-state-change">
+          <span data-theme-icon class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+          <span data-theme-label>Mode terang</span>
+        </button>
+  <div class="min-h-screen bg-light-surface flex items-center justify-center px-gutter-md py-[72px] sm:px-gutter-xl">
     <main class="w-full max-w-5xl bg-light-surface-container-lowest rounded-xl border border-light-outline-variant shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
       <!-- Left Eco Illustration & Brand Panel (Stitch) -->

@@ -1,4 +1,101 @@
 /* EcoBank — Companion Styles (Stitch Design System) */
+
+/* Tema gelap (bawaan). Format "R G B" supaya opasitas Tailwind seperti /20 tetap jalan. */
+:root {
+  color-scheme: dark;
+  --c-eco-tint: 35 48 26;
+  --c-eco-tint-strong: 48 66 31;
+  --c-success: 139 195 74;
+  --c-on-success: 11 18 4;
+  --c-warning: 255 204 128;
+  --c-on-warning: 15 15 15;
+  --c-primary: 139 195 74;
+  --c-on-primary: 11 18 4;
+  --c-primary-container: 165 214 107;
+  --c-on-primary-container: 11 18 4;
+  --c-secondary: 124 179 66;
+  --c-on-secondary: 11 18 4;
+  --c-secondary-container: 48 66 31;
+  --c-on-secondary-container: 197 225 165;
+  --c-tertiary: 124 179 66;
+  --c-on-tertiary: 11 18 4;
+  --c-tertiary-container: 48 66 31;
+  --c-on-tertiary-container: 197 225 165;
+  --c-error: 255 138 155;
+  --c-on-error: 26 5 8;
+  --c-error-container: 59 28 36;
+  --c-on-error-container: 255 179 192;
+  --c-background: 0 0 0;
+  --c-on-background: 255 255 255;
+  --c-surface: 0 0 0;
+  --c-surface-dim: 0 0 0;
+  --c-surface-bright: 55 55 55;
+  --c-surface-container-lowest: 26 26 26;
+  --c-surface-container-low: 36 36 36;
+  --c-surface-container: 42 42 42;
+  --c-surface-container-high: 48 48 48;
+  --c-surface-container-highest: 55 55 55;
+  --c-on-surface: 255 255 255;
+  --c-surface-variant: 55 55 55;
+  --c-on-surface-variant: 163 163 163;
+  --c-outline: 140 140 140;
+  --c-outline-variant: 61 61 61;
+  --c-inverse-surface: 255 255 255;
+  --c-inverse-on-surface: 15 15 15;
+  --c-inverse-primary: 53 104 13;
+  --badge-demo-bg: #33270f;
+  --badge-demo-text: #ffcc80;
+  --badge-demo-border: #57431a;
+}
+
+/* Tema terang: palet hijau EcoBank */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-eco-tint: 236 245 228;
+  --c-eco-tint-strong: 220 236 203;
+  --c-success: 46 125 50;
+  --c-on-success: 255 255 255;
+  --c-warning: 178 106 0;
+  --c-on-warning: 15 15 15;
+  --c-primary: 53 104 13;
+  --c-on-primary: 255 255 255;
+  --c-primary-container: 76 130 39;
+  --c-on-primary-container: 249 255 237;
+  --c-secondary: 60 106 0;
+  --c-on-secondary: 255 255 255;
+  --c-secondary-container: 220 236 203;
+  --c-on-secondary-container: 36 81 0;
+  --c-tertiary: 61 103 0;
+  --c-on-tertiary: 255 255 255;
+  --c-tertiary-container: 79 130 7;
+  --c-on-tertiary-container: 249 255 234;
+  --c-error: 186 26 26;
+  --c-on-error: 255 255 255;
+  --c-error-container: 255 218 214;
+  --c-on-error-container: 147 0 10;
+  --c-background: 244 247 242;
+  --c-on-background: 31 45 33;
+  --c-surface: 244 247 242;
+  --c-surface-dim: 216 219 214;
+  --c-surface-bright: 255 255 255;
+  --c-surface-container-lowest: 255 255 255;
+  --c-surface-container-low: 239 243 236;
+  --c-surface-container: 232 237 228;
+  --c-surface-container-high: 224 230 219;
+  --c-surface-container-highest: 216 223 210;
+  --c-on-surface: 31 45 33;
+  --c-surface-variant: 222 229 210;
+  --c-on-surface-variant: 66 73 59;
+  --c-outline: 101 109 94;
+  --c-outline-variant: 194 201 183;
+  --c-inverse-surface: 31 45 33;
+  --c-inverse-on-surface: 244 247 242;
+  --c-inverse-primary: 155 215 113;
+  --badge-demo-bg: #fef5e7;
+  --badge-demo-text: #8f5400;
+  --badge-demo-border: #f2dca8;
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;
@@ -22,7 +119,6 @@
 }
 
 html {
-  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -36,9 +132,9 @@ html {
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 9999px;
-  background: #33270f;
-  color: #ffcc80;
-  border: 1px solid #57431a;
+  background: var(--badge-demo-bg);
+  color: var(--badge-demo-text);
+  border: 1px solid var(--badge-demo-border);
   width: fit-content;
 }
 
@@ -52,9 +148,9 @@ html {
 }
 
 .api-badge.online {
-  background: #23301a;
-  color: #c5e1a5;
-  border-color: #3d5429;
+  background: rgb(var(--c-eco-tint));
+  color: rgb(var(--c-on-secondary-container));
+  border-color: rgb(var(--c-eco-tint-strong));
 }
 
 /* Toast notification */
@@ -83,8 +179,8 @@ html {
 }
 
 .ecobank-toast.success {
-  background: #8bc34a;
-  color: #0b1204;
+  background: rgb(var(--c-primary));
+  color: rgb(var(--c-on-primary));
 }
 
 .ecobank-toast.error {
@@ -140,7 +236,7 @@ html {
   height: 6px;
 }
 .table-scroll::-webkit-scrollbar-thumb {
-  background: #4a4a4a;
+  background: rgb(var(--c-outline-variant));
   border-radius: 9999px;
 }
 
@@ -158,8 +254,21 @@ body [type="checkbox"]:checked {
   background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b1204' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
 }
 
+[data-theme="light"] body select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2342493b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+[data-theme="light"] body [type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+/* Kartu putih butuh garis tipis supaya terpisah dari latar terang */
+[data-theme="light"] .bg-light-surface-container-lowest.rounded-lg {
+  box-shadow: 0 0 0 1px rgb(var(--c-surface-container-high));
+}
+
 :focus-visible {
-  outline: 2px solid #8bc34a;
+  outline: 2px solid rgb(var(--c-primary));
   outline-offset: 2px;
 }
 
@@ -175,7 +284,7 @@ body [type="checkbox"]:checked {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px solid #2a2a2a;
+  border-top: 1px solid rgb(var(--c-surface-container));
 }
 
 .chart-grid span {
@@ -184,7 +293,7 @@ body [type="checkbox"]:checked {
   transform: translateY(-50%);
   font-size: 11px;
   line-height: 1;
-  color: #a3a3a3;
+  color: rgb(var(--c-on-surface-variant));
   font-variant-numeric: tabular-nums;
 }
 
@@ -206,12 +315,12 @@ body [type="checkbox"]:checked {
   width: 55%;
   max-width: 20px;
   border-radius: 4px 4px 0 0;
-  background: #8bc34a;
+  background: rgb(var(--c-primary));
   transition: height 240ms ease-out;
 }
 
 .chart-col:hover .chart-bar {
-  background: #b5e07e;
+  background: rgb(var(--c-primary-container));
 }
 
 .chart-label {
@@ -219,7 +328,7 @@ body [type="checkbox"]:checked {
   top: calc(100% + 8px);
   font-size: 10px;
   line-height: 1;
-  color: #a3a3a3;
+  color: rgb(var(--c-on-surface-variant));
 }
 
 .chart-tip {
@@ -229,8 +338,8 @@ body [type="checkbox"]:checked {
   transform: translateX(-50%);
   padding: 8px 12px;
   border-radius: 12px;
-  background: #ffffff;
-  color: #0f0f0f;
+  background: rgb(var(--c-on-surface));
+  color: rgb(var(--c-surface));
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
