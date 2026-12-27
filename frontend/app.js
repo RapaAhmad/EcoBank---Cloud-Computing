@@ -154,8 +154,28 @@
     }
   }
 
+  // Nomor ID tertinggi yang pernah dihapus, supaya ID lama tidak dipakai ulang oleh data baru.
+  const idTerhapus = {};
+
+  function tandaiIdTerhapus(id) {
+    const [, prefix, nomor] = String(id).match(/^(.*?)(\d+)$/) || [];
+    if (nomor) idTerhapus[prefix] = Math.max(idTerhapus[prefix] || 0, parseInt(nomor, 10));
+  }
+
+  // Samakan format No. HP (spasi, strip, +62) sebelum dibandingkan.
+  function normalHp(no_hp) {
+    const digit = String(no_hp || "").replace(/\D/g, "").replace(/^62/, "0");
+    return digit || String(no_hp || "").trim();
+  }
+
+  function cekNoHpDemo(no_hp, kecualiId) {
+    if (state.nasabah.some((x) => x.id !== kecualiId && normalHp(x.no_hp) === normalHp(no_hp))) {
+      throw new Error("No. HP sudah terdaftar.");
+    }
+  }
+
   function nextId(arr, prefix, padLen = 3) {
-    let max = 0;
+    let max = idTerhapus[prefix] || 0;
     arr.forEach((it) => {
       const m = String(it.id || "").match(/(\d+)$/);
       if (m) {
@@ -266,16 +286,18 @@
 
   async function loadAllData() {
     if (onlineMode) {
-      const [nRes, kRes, sRes, pRes] = await Promise.all([
+      const [nRes, kRes, sRes, pRes, sumRes] = await Promise.all([
         apiRequest("/api/nasabah"),
         apiRequest("/api/kategori"),
         apiRequest("/api/setoran"),
         apiRequest("/api/penukaran"),
+        apiRequest("/api/summary"),
       ]);
       state.nasabah = nRes.data;
       state.kategori = kRes.data;
       state.setoran = sRes.data;
       state.penukaran = pRes.data;
+      state.nextSetoranId = sumRes.data.next_setoran_id;
     } else {
       if (state.nasabah.length === 0) {
         state.nasabah = demoState.nasabah.map((x) => ({ ...x }));
@@ -425,7 +447,7 @@
 
     const nextSetoranPill = document.getElementById("next-setoran-pill");
     if (nextSetoranPill) {
-      nextSetoranPill.textContent = `ID Berikutnya: ${nextId(state.setoran, "SET-", 3)}`;
+      nextSetoranPill.textContent = `ID Berikutnya: ${(onlineMode && state.nextSetoranId) || nextId(state.setoran, "SET-", 3)}`;
     }
 
     // Category aggregation
@@ -768,6 +790,17 @@
     }
   }
 
+  // Mode demo: sama dengan aturan backend, koreksi ditolak bila poin setoran sudah ditukar.
+  function tarikPoinDemo(setoran, nasabah, poinPengganti = 0) {
+    const saldoBaru = nasabah.total_poin - setoran.poin_didapat + poinPengganti;
+    if (saldoBaru < 0) {
+      throw new Error(
+        `Setoran ${setoran.id} tidak bisa diubah/dihapus karena poinnya sudah ditukar. Saldo ${nasabah.nama}: ${fmt(nasabah.total_poin)} poin.`
+      );
+    }
+    nasabah.total_poin = saldoBaru;
+  }
+
   // ---------- CRUD MODALS & HANDLERS ----------
   function openEditSetoran(s) {
     const nSel = el("select", { name: "nasabah_id", class: INPUT_CLS });
@@ -799,12 +832,12 @@
         } else {
           const target = state.setoran.find((x) => x.id === s.id);
           const oldN = state.nasabah.find((x) => x.id === target.nasabah_id);
-          if (oldN) oldN.total_poin = Math.max(0, oldN.total_poin - target.poin_didapat);
           const newK = state.kategori.find((x) => x.id === payload.kategori_id);
           const newN = state.nasabah.find((x) => x.id === payload.nasabah_id);
           const newPoin = Math.round(payload.berat_kg * (newK?.poin_per_kg || 0));
+          if (oldN) tarikPoinDemo(target, oldN, oldN === newN ? newPoin : 0);
+          if (newN && newN !== oldN) newN.total_poin += newPoin;
           Object.assign(target, payload, { poin_didapat: newPoin });
-          if (newN) newN.total_poin += newPoin;
         }
         await loadAllData();
         renderAll();
@@ -821,9 +854,11 @@
       } else {
         const idx = state.setoran.findIndex((x) => x.id === s.id);
         if (idx > -1) {
-          const [rem] = state.setoran.splice(idx, 1);
-          const n = state.nasabah.find((x) => x.id === rem.nasabah_id);
-          if (n) n.total_poin = Math.max(0, n.total_poin - rem.poin_didapat);
+          const target = state.setoran[idx];
+          const n = state.nasabah.find((x) => x.id === target.nasabah_id);
+          if (n) tarikPoinDemo(target, n);
+          state.setoran.splice(idx, 1);
+          tandaiIdTerhapus(target.id);
         }
       }
       await loadAllData();
@@ -855,6 +890,7 @@
           if (n) await apiRequest(`/api/nasabah/${n.id}`, { method: "PUT", body: JSON.stringify(payload) });
           else await apiRequest("/api/nasabah", { method: "POST", body: JSON.stringify(payload) });
         } else {
+          cekNoHpDemo(payload.no_hp, n?.id);
           if (n) Object.assign(n, payload);
           else state.nasabah.push({ id: nextId(state.nasabah, "NSB-", 3), ...payload, total_poin: 0, total_berat_kg: 0 });
         }
@@ -872,6 +908,7 @@
         await apiRequest(`/api/nasabah/${n.id}`, { method: "DELETE" });
       } else {
         state.nasabah = state.nasabah.filter((x) => x.id !== n.id);
+        tandaiIdTerhapus(n.id);
       }
       await loadAllData();
       renderAll();
@@ -928,6 +965,7 @@
         await apiRequest(`/api/kategori/${k.id}`, { method: "DELETE" });
       } else {
         state.kategori = state.kategori.filter((x) => x.id !== k.id);
+        tandaiIdTerhapus(k.id);
       }
       await loadAllData();
       renderAll();
