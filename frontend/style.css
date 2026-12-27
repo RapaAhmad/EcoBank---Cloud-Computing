@@ -16,6 +16,11 @@
   display: none !important;
 }
 
+/* Kontrol khusus admin tidak tampil untuk nasabah */
+.is-nasabah [data-admin-only] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }

@@ -38,3 +38,12 @@ Aplikasi web **Bank Sampah Digital (EcoBank)** dengan desain antarmuka hasil eks
 ### Akun Uji Lokal
 - **Admin:** `08000000000` / `admin123`
 - **Nasabah:** `08123456789` / `budi123`
+
+
+## Login & Hak Akses API
+- `POST /api/auth/login` dan `POST /api/auth/register` mengembalikan `token`. Kirim di header `Authorization: Bearer <token>`.
+- Token berlaku 8 jam dan disimpan di memori, jadi semua pengguna harus masuk lagi setelah back-end di-restart.
+- **Tanpa login:** hanya `/api/health`, `/api/summary`, `/api/team`, login, dan daftar.
+- **Admin:** semua endpoint.
+- **Nasabah:** melihat kategori serta data, setoran, dan penukaran miliknya sendiri, dan menukar poinnya sendiri.
+- Sebelum back-end dibuka ke publik, ganti kata sandi admin lewat environment variable, misalnya `ADMIN_PASSWORD='kata-sandi-baru' npm start`. File `.env` tidak dibaca otomatis.
