@@ -36,6 +36,7 @@
   const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
   let onlineMode = false;
+  let isNasabah = false; // nasabah login ke backend: hanya melihat data sendiri
   let state = {
     nasabah: [],
     kategori: [],
@@ -133,11 +134,21 @@
   }
 
   async function apiRequest(path, options = {}) {
+    const token = getSavedUser()?.token;
     const res = await fetch(`${API_BASE}${path}`, {
       ...options,
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {}),
+      },
     });
     const body = await res.json().catch(() => ({}));
+    if (res.status === 401 && path !== "/api/auth/login") {
+      // Token tidak ada, kedaluwarsa, atau backend baru di-restart.
+      clearSession();
+      window.location.replace("auth.html#sesi-berakhir");
+    }
     if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
     return body;
   }
@@ -217,6 +228,11 @@
     }
   }
 
+  function clearSession() {
+    sessionStorage.removeItem("ecobank_user");
+    localStorage.removeItem("ecobank_user");
+  }
+
   function initSidebarChrome() {
     const sidebar = document.getElementById("app-sidebar");
     const backdrop = document.getElementById("sidebar-backdrop");
@@ -253,10 +269,10 @@
       nameEl.textContent = user.nama;
       subEl.textContent = user.role === "admin" ? "Admin Pengelola" : "Nasabah EcoBank";
       if (authLabel) authLabel.textContent = "Keluar";
-      authAction?.addEventListener("click", (e) => {
+      authAction?.addEventListener("click", async (e) => {
         e.preventDefault();
-        sessionStorage.removeItem("ecobank_user");
-        localStorage.removeItem("ecobank_user");
+        if (onlineMode && user.token) await apiRequest("/api/auth/logout", { method: "POST" }).catch(() => {});
+        clearSession();
         window.location.href = "auth.html";
       });
     } else if (authLabel) {
@@ -312,6 +328,7 @@
 
   // ---------- NAVIGATION (with hash routing) ----------
   const VALID_VIEWS = ["dashboard", "setoran", "riwayat", "nasabah", "kategori", "tukar"];
+  const ADMIN_VIEWS = ["setoran", "nasabah"];
   const ACTIVE_NAV_CLASSES =
     "nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT bg-eco-tint text-light-primary font-label text-label-lg w-full text-left";
   const IDLE_NAV_CLASSES =
@@ -327,7 +344,8 @@
   };
 
   function switchView(viewName, closeDrawer, pushHash = true) {
-    const view = VALID_VIEWS.includes(viewName) ? viewName : "dashboard";
+    const allowed = VALID_VIEWS.includes(viewName) && !(isNasabah && ADMIN_VIEWS.includes(viewName));
+    const view = allowed ? viewName : "dashboard";
     document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
     document.getElementById(`view-${view}`)?.classList.add("active");
 
@@ -338,7 +356,7 @@
       else btn.removeAttribute("aria-current");
     });
 
-    document.title = VIEW_TITLES[view] || "EcoBank";
+    document.title = isNasabah && view === "dashboard" ? "Dashboard Nasabah — EcoBank" : VIEW_TITLES[view] || "EcoBank";
     if (pushHash && window.location.hash !== `#${view}`) {
       history.replaceState(null, "", `#${view}`);
     }
@@ -579,7 +597,7 @@
             ),
             el(
               "footer",
-              { class: "flex items-center gap-gutter-xs pt-gutter-sm border-t border-light-surface-container" },
+              { "data-admin-only": "", class: "flex items-center gap-gutter-xs pt-gutter-sm border-t border-light-surface-container" },
               actionBtnPair(`Edit ${k.id}`, () => openEditKategori(k), `Hapus ${k.id}`, () => handleDeleteKategori(k), true)
             )
           )
@@ -605,7 +623,7 @@
               el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: k.jenis }),
               el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap", text: fmtKg(k.berat) }),
               el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-md text-light-primary tabular-nums text-right whitespace-nowrap", text: fmt(k.poin_per_kg) }),
-              el("td", { class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${k.id}`, () => openEditKategori(k), `Hapus ${k.id}`, () => handleDeleteKategori(k)))
+              el("td", { "data-admin-only": "", class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${k.id}`, () => openEditKategori(k), `Hapus ${k.id}`, () => handleDeleteKategori(k)))
             )
           );
         });
@@ -680,7 +698,7 @@
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface-variant whitespace-nowrap", text: s.kategori_jenis }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap", text: fmtKg(s.berat_kg) }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-md text-success tabular-nums text-right whitespace-nowrap", text: `+${fmt(s.poin_didapat)}` }),
-          el("td", { class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${s.id}`, () => openEditSetoran(s), `Hapus ${s.id}`, () => handleDeleteSetoran(s)))
+          el("td", { "data-admin-only": "", class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${s.id}`, () => openEditSetoran(s), `Hapus ${s.id}`, () => handleDeleteSetoran(s)))
         )
       );
     });
@@ -711,7 +729,7 @@
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface-variant whitespace-nowrap", text: n.alamat || "-" }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap", text: fmtKg(n.total_berat_kg || 0) }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-md text-light-primary tabular-nums text-right whitespace-nowrap", text: fmt(n.total_poin) }),
-          el("td", { class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${n.id}`, () => openEditNasabah(n), `Hapus ${n.id}`, () => handleDeleteNasabah(n)))
+          el("td", { "data-admin-only": "", class: "py-3.5 px-gutter-md text-right whitespace-nowrap" }, actionBtnPair(`Edit ${n.id}`, () => openEditNasabah(n), `Hapus ${n.id}`, () => handleDeleteNasabah(n)))
         )
       );
     });
@@ -975,10 +993,28 @@
     }
   }
 
+  // Sembunyikan kontrol khusus admin. Pembatasan sebenarnya tetap dilakukan backend.
+  function applyNasabahMode() {
+    isNasabah = true;
+    document.body.classList.add("is-nasabah");
+    document.title = "Dashboard Nasabah — EcoBank";
+    document.querySelectorAll("[data-nasabah-text]").forEach((node) => {
+      node.textContent = node.dataset.nasabahText;
+    });
+  }
+
   // ---------- INIT DASHBOARD ----------
   async function initDashboard() {
     const closeDrawer = initSidebarChrome();
     await checkBackend();
+    if (onlineMode) {
+      const user = getSavedUser();
+      if (!user?.token) {
+        window.location.replace("auth.html");
+        return;
+      }
+      if (user.role !== "admin") applyNasabahMode();
+    }
     await loadAllData();
     renderAll();
 
@@ -1089,6 +1125,12 @@
   // ---------- INIT AUTH PAGE ----------
   async function initAuthPage() {
     await checkBackend();
+    if (window.location.hash === "#sesi-berakhir") {
+      history.replaceState(null, "", window.location.pathname);
+      showToast("Sesi berakhir, silakan masuk lagi.", "error");
+    }
+    // Dashboard butuh login bila backend aktif, jadi tautannya disembunyikan.
+    document.getElementById("auth-back-link")?.toggleAttribute("hidden", onlineMode && !getSavedUser()?.token);
 
     // Update live stats on left eco panel if backend is online
     if (onlineMode) {
@@ -1134,6 +1176,7 @@
     });
 
     function saveSession(user) {
+      clearSession();
       const remember = document.getElementById("remember-me")?.checked;
       const store = remember ? localStorage : sessionStorage;
       store.setItem("ecobank_user", JSON.stringify(user));
@@ -1146,7 +1189,7 @@
       try {
         if (onlineMode) {
           const res = await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify({ no_hp, password }) });
-          saveSession(res.user);
+          saveSession({ ...res.user, token: res.token });
           showToast("Login berhasil, mengalihkan ke Dashboard...");
         } else {
           const isAdmin = no_hp === "08000000000";
@@ -1171,7 +1214,7 @@
             method: "POST",
             body: JSON.stringify({ nama, no_hp, alamat, password }),
           });
-          saveSession(res.user);
+          saveSession({ ...res.user, token: res.token });
           showToast("Akun berhasil terdaftar, mengalihkan...");
         } else {
           saveSession({ nama, role: "nasabah" });

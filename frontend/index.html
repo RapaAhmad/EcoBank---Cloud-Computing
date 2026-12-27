@@ -55,9 +55,9 @@
 
         <nav class="flex flex-col gap-gutter-xs" aria-label="Navigasi Utama">
           <button type="button" data-view="dashboard" aria-current="page" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT bg-eco-tint text-light-primary font-label text-label-lg w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Dashboard</span></button>
-          <button type="button" data-view="setoran" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span><span>Catat Setoran</span></button>
+          <button data-admin-only type="button" data-view="setoran" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span><span>Catat Setoran</span></button>
           <button type="button" data-view="riwayat" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span>Riwayat Setoran</span></button>
-          <button type="button" data-view="nasabah" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span>Data Nasabah</span></button>
+          <button data-admin-only type="button" data-view="nasabah" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span>Data Nasabah</span></button>
           <button type="button" data-view="kategori" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">recycling</span><span>Kategori Sampah</span></button>
           <button type="button" data-view="tukar" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">redeem</span><span>Tukar Poin</span></button>
           <a href="team.html" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span><span>Profil Tim</span></a>
@@ -89,12 +89,12 @@
       <div id="view-dashboard" class="view-section active">
         <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div class="relative z-10 flex flex-col gap-gutter-xs">
-            <h1 class="font-headline text-headline-lg text-light-on-surface">Dashboard Admin</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">Ringkasan operasional bank sampah, distribusi kategori, dan setoran terbaru.</p>
+            <h1 data-nasabah-text="Dashboard Nasabah" class="font-headline text-headline-lg text-light-on-surface">Dashboard Admin</h1>
+            <p data-nasabah-text="Ringkasan saldo poin dan setoran sampah Anda." class="font-body text-body-md text-light-on-surface-variant">Ringkasan operasional bank sampah, distribusi kategori, dan setoran terbaru.</p>
           </div>
           <div class="relative z-10 flex items-center gap-gutter-md shrink-0 flex-wrap">
             <span id="dashboard-period-pill" class="px-3 py-1.5 rounded-full bg-eco-tint text-light-on-secondary-container font-label text-label-sm">Desember 2026</span>
-            <button type="button" data-go="setoran" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <button data-admin-only type="button" data-go="setoran" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
               <span>Catat Setoran</span>
             </button>
@@ -118,7 +118,7 @@
             </header>
             <div>
               <p id="kpi-poin" class="font-mono text-mono-lg text-light-on-surface tabular-nums">45.000</p>
-              <p id="kpi-poin-sub" class="font-body text-body-sm text-light-on-surface-variant">Total poin aktif seluruh nasabah</p>
+              <p id="kpi-poin-sub" data-nasabah-text="Saldo poin Anda" class="font-body text-body-sm text-light-on-surface-variant">Total poin aktif seluruh nasabah</p>
             </div>
           </article>
 
@@ -135,7 +135,7 @@
             </div>
           </article>
 
-          <article class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <article data-admin-only class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
             <header class="flex items-center justify-between gap-gutter-sm">
               <h2 class="font-label text-label-lg text-light-on-surface-variant">Jumlah Nasabah</h2>
               <span class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-eco-tint text-light-primary">
@@ -154,7 +154,7 @@
           <div class="lg:col-span-5 bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between">
               <h2 class="font-headline text-headline-md text-light-on-surface">Kategori Sampah</h2>
-              <button type="button" data-go="kategori" class="font-label text-label-sm text-light-primary hover:underline">Kelola</button>
+              <button data-admin-only type="button" data-go="kategori" class="font-label text-label-sm text-light-primary hover:underline">Kelola</button>
             </div>
             <div id="dashboard-category-tiles" class="grid grid-cols-2 gap-gutter-md flex-1"></div>
           </div>
@@ -283,9 +283,9 @@
         <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div class="relative z-10 flex flex-col gap-gutter-xs">
             <h1 class="font-headline text-headline-lg text-light-on-surface">Riwayat Setoran</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">Kelola seluruh catatan transaksi setoran sampah nasabah.</p>
+            <p data-nasabah-text="Catatan setoran sampah Anda." class="font-body text-body-md text-light-on-surface-variant">Kelola seluruh catatan transaksi setoran sampah nasabah.</p>
           </div>
-          <button type="button" data-go="setoran" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+          <button data-admin-only type="button" data-go="setoran" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
             <span>Tambah Setoran</span>
           </button>
@@ -316,7 +316,7 @@
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Kategori</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Berat</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin</th>
-                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                  <th data-admin-only scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="riwayat-body" class="divide-y divide-light-surface-container"></tbody>
@@ -332,7 +332,7 @@
             <h1 class="font-headline text-headline-lg text-light-on-surface">Data Nasabah</h1>
             <p class="font-body text-body-md text-light-on-surface-variant">Daftar anggota nasabah aktif, akumulasi berat setoran, dan saldo poin.</p>
           </div>
-          <button id="btn-add-nasabah" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+          <button data-admin-only id="btn-add-nasabah" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
             <span>Tambah Nasabah</span>
           </button>
@@ -363,7 +363,7 @@
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Alamat</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Total Setor</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Saldo Poin</th>
-                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                  <th data-admin-only scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="nasabah-body" class="divide-y divide-light-surface-container"></tbody>
@@ -377,9 +377,9 @@
         <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div class="relative z-10 flex flex-col gap-gutter-xs">
             <h1 class="font-headline text-headline-lg text-light-on-surface">Kategori Sampah</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">Atur jenis sampah daur ulang dan nilai poin per kilogram.</p>
+            <p data-nasabah-text="Jenis sampah daur ulang dan nilai poin per kilogram." class="font-body text-body-md text-light-on-surface-variant">Atur jenis sampah daur ulang dan nilai poin per kilogram.</p>
           </div>
-          <button id="btn-add-kategori" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+          <button data-admin-only id="btn-add-kategori" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
             <span>Tambah Kategori</span>
           </button>
@@ -403,7 +403,7 @@
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nama Kategori</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Total Terkumpul</th>
                   <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin / kg</th>
-                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                  <th data-admin-only scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="kategori-body" class="divide-y divide-light-surface-container"></tbody>
@@ -416,8 +416,8 @@
       <div id="view-tukar" class="view-section">
         <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex items-center justify-between gap-gutter-lg">
           <div class="relative z-10 flex flex-col gap-gutter-xs">
-            <h1 class="font-headline text-headline-lg text-light-on-surface">Tukar Poin Nasabah</h1>
-            <p class="font-body text-body-md text-light-on-surface-variant">Cairkan saldo poin nasabah menjadi uang tunai, voucher belanja, atau sembako.</p>
+            <h1 data-nasabah-text="Tukar Poin" class="font-headline text-headline-lg text-light-on-surface">Tukar Poin Nasabah</h1>
+            <p data-nasabah-text="Cairkan saldo poin Anda menjadi uang tunai, voucher belanja, atau sembako." class="font-body text-body-md text-light-on-surface-variant">Cairkan saldo poin nasabah menjadi uang tunai, voucher belanja, atau sembako.</p>
           </div>
           <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
           <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>

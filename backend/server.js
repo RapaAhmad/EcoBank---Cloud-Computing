@@ -61,7 +61,7 @@ const db = {
       nama: "Admin EcoBank",
       no_hp: "08000000000",
       role: "admin",
-      password_hash: hashPassword("admin123"),
+      password_hash: hashPassword(process.env.ADMIN_PASSWORD || "admin123"),
     },
     {
       id: "USR-002",
@@ -160,6 +160,40 @@ function enrichNasabah(n) {
   };
 }
 
+// --- SESI LOGIN (token acak di memori, berlaku 8 jam) ---
+const MASA_SESI_MS = 8 * 60 * 60 * 1000;
+const sesiLogin = new Map(); // token -> { userId, berakhir }
+
+function buatSesi(user) {
+  const sekarang = Date.now();
+  for (const [token, sesi] of sesiLogin) {
+    if (sesi.berakhir <= sekarang) sesiLogin.delete(token);
+  }
+  const token = crypto.randomBytes(32).toString("hex");
+  sesiLogin.set(token, { userId: user.id, berakhir: sekarang + MASA_SESI_MS });
+  return token;
+}
+
+function wajibLogin(req, res, next) {
+  const [, token] = String(req.headers.authorization || "").match(/^Bearer (\S+)$/i) || [];
+  const sesi = token && sesiLogin.get(token);
+  const user = sesi && sesi.berakhir > Date.now() && db.users.find((u) => u.id === sesi.userId);
+  if (!user) return res.status(401).json({ error: "Silakan masuk terlebih dahulu." });
+  req.user = user;
+  req.token = token;
+  next();
+}
+
+function wajibAdmin(req, res, next) {
+  if (req.user.role !== "admin") return res.status(403).json({ error: "Hanya admin yang boleh melakukan ini." });
+  next();
+}
+
+// Admin boleh mengakses semua nasabah, nasabah hanya datanya sendiri.
+function bolehAkses(user, nasabahId) {
+  return user.role === "admin" || user.nasabah_id === nasabahId;
+}
+
 // --- HEALTH & SUMMARY ---
 app.get("/api/health", (req, res) => {
   res.json({
@@ -238,6 +272,7 @@ app.post("/api/auth/register", (req, res) => {
 
   res.status(201).json({
     message: "Registrasi berhasil",
+    token: buatSesi(user),
     user: { id: user.id, nama: user.nama, no_hp: user.no_hp, role: user.role, nasabah_id: user.nasabah_id },
   });
 });
@@ -253,16 +288,25 @@ app.post("/api/auth/login", (req, res) => {
 
   res.json({
     message: "Login berhasil",
+    token: buatSesi(user),
     user: { id: user.id, nama: user.nama, no_hp: user.no_hp, role: user.role, nasabah_id: user.nasabah_id || null },
   });
 });
 
-// --- CRUD NASABAH ---
-app.get("/api/nasabah", (req, res) => {
-  res.json({ data: db.nasabah.map(enrichNasabah) });
+// Semua endpoint di bawah baris ini wajib login (header Authorization: Bearer <token>).
+app.use("/api", wajibLogin);
+
+app.post("/api/auth/logout", (req, res) => {
+  sesiLogin.delete(req.token);
+  res.json({ message: "Logout berhasil" });
 });
 
-app.post("/api/nasabah", (req, res) => {
+// --- CRUD NASABAH ---
+app.get("/api/nasabah", (req, res) => {
+  res.json({ data: db.nasabah.filter((n) => bolehAkses(req.user, n.id)).map(enrichNasabah) });
+});
+
+app.post("/api/nasabah", wajibAdmin, (req, res) => {
   const nama = String(req.body.nama || "").trim();
   const no_hp = String(req.body.no_hp || "").trim();
   const alamat = String(req.body.alamat || "-").trim() || "-";
@@ -283,7 +327,7 @@ app.post("/api/nasabah", (req, res) => {
   res.status(201).json({ message: "Nasabah berhasil ditambahkan", data: enrichNasabah(item) });
 });
 
-app.put("/api/nasabah/:id", (req, res) => {
+app.put("/api/nasabah/:id", wajibAdmin, (req, res) => {
   const item = db.nasabah.find((n) => n.id === req.params.id);
   if (!item) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
 
@@ -307,7 +351,7 @@ app.put("/api/nasabah/:id", (req, res) => {
   res.json({ message: "Data nasabah diperbarui", data: enrichNasabah(item) });
 });
 
-app.delete("/api/nasabah/:id", (req, res) => {
+app.delete("/api/nasabah/:id", wajibAdmin, (req, res) => {
   const idx = db.nasabah.findIndex((n) => n.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
   const [removed] = db.nasabah.splice(idx, 1);
@@ -326,7 +370,7 @@ app.get("/api/kategori", (req, res) => {
   res.json({ data: db.kategori_sampah });
 });
 
-app.post("/api/kategori", (req, res) => {
+app.post("/api/kategori", wajibAdmin, (req, res) => {
   const jenis = String(req.body.jenis || "").trim();
   const poin_per_kg = Number(req.body.poin_per_kg);
   const kode_ikon = String(req.body.kode_ikon || "lainnya").trim();
@@ -339,7 +383,7 @@ app.post("/api/kategori", (req, res) => {
   res.status(201).json({ message: "Kategori ditambahkan", data: item });
 });
 
-app.put("/api/kategori/:id", (req, res) => {
+app.put("/api/kategori/:id", wajibAdmin, (req, res) => {
   const item = db.kategori_sampah.find((k) => k.id === req.params.id);
   if (!item) return res.status(404).json({ error: "Kategori tidak ditemukan." });
 
@@ -356,7 +400,7 @@ app.put("/api/kategori/:id", (req, res) => {
   res.json({ message: "Kategori diperbarui", data: item });
 });
 
-app.delete("/api/kategori/:id", (req, res) => {
+app.delete("/api/kategori/:id", wajibAdmin, (req, res) => {
   const idx = db.kategori_sampah.findIndex((k) => k.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Kategori tidak ditemukan." });
   const [removed] = db.kategori_sampah.splice(idx, 1);
@@ -366,11 +410,11 @@ app.delete("/api/kategori/:id", (req, res) => {
 
 // --- CRUD SETORAN & HITUNG POIN OTOMATIS ---
 app.get("/api/setoran", (req, res) => {
-  const list = [...db.setoran].reverse().map(enrichSetoran);
+  const list = db.setoran.filter((s) => bolehAkses(req.user, s.nasabah_id)).reverse().map(enrichSetoran);
   res.json({ data: list });
 });
 
-app.post("/api/setoran", (req, res) => {
+app.post("/api/setoran", wajibAdmin, (req, res) => {
   const nasabah_id = String(req.body.nasabah_id || "").trim();
   const kategori_id = String(req.body.kategori_id || "").trim();
   const berat_kg = bulatkanBerat(req.body.berat_kg);
@@ -407,7 +451,7 @@ app.post("/api/setoran", (req, res) => {
   });
 });
 
-app.put("/api/setoran/:id", (req, res) => {
+app.put("/api/setoran/:id", wajibAdmin, (req, res) => {
   const setoran = db.setoran.find((s) => s.id === req.params.id);
   if (!setoran) return res.status(404).json({ error: "Riwayat setoran tidak ditemukan." });
 
@@ -449,7 +493,7 @@ app.put("/api/setoran/:id", (req, res) => {
   res.json({ message: `Setoran ${setoran.id} diperbarui dan poin disesuaikan`, data: enrichSetoran(setoran) });
 });
 
-app.delete("/api/setoran/:id", (req, res) => {
+app.delete("/api/setoran/:id", wajibAdmin, (req, res) => {
   const idx = db.setoran.findIndex((s) => s.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Setoran tidak ditemukan." });
 
@@ -469,7 +513,7 @@ app.delete("/api/setoran/:id", (req, res) => {
 
 // --- TUKAR POIN NASABAH ---
 app.get("/api/penukaran", (req, res) => {
-  res.json({ data: [...db.penukaran].reverse() });
+  res.json({ data: db.penukaran.filter((p) => bolehAkses(req.user, p.nasabah_id)).reverse() });
 });
 
 app.post("/api/tukar-poin", (req, res) => {
@@ -477,6 +521,9 @@ app.post("/api/tukar-poin", (req, res) => {
   const tujuan = String(req.body.tujuan || "Tunai Langsung (1 Poin = Rp 1)").trim();
   const jumlah_poin = Math.round(Number(req.body.jumlah_poin));
 
+  if (!bolehAkses(req.user, nasabah_id)) {
+    return res.status(403).json({ error: "Anda hanya bisa menukar poin milik sendiri." });
+  }
   const nasabah = db.nasabah.find((n) => n.id === nasabah_id);
   if (!nasabah) return res.status(404).json({ error: "Nasabah tidak ditemukan." });
   if (!Number.isFinite(jumlah_poin) || jumlah_poin <= 0) {
