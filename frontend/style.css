@@ -22,6 +22,7 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -30,14 +31,14 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: "JetBrains Mono", monospace;
+  font-family: Inter, sans-serif;
   font-size: 11px;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 9999px;
-  background: #fef5e7;
-  color: #8f5400;
-  border: 1px solid #f2dca8;
+  background: #33270f;
+  color: #ffcc80;
+  border: 1px solid #57431a;
   width: fit-content;
 }
 
@@ -51,9 +52,9 @@ html {
 }
 
 .api-badge.online {
-  background: #ecf5e4;
-  color: #245100;
-  border-color: #c2d9ae;
+  background: #23301a;
+  color: #c5e1a5;
+  border-color: #3d5429;
 }
 
 /* Toast notification */
@@ -68,8 +69,8 @@ html {
   font-size: 13px;
   font-weight: 600;
   color: #ffffff;
-  background: #1f2d21;
-  box-shadow: 0 12px 28px rgba(31, 45, 33, 0.22);
+  background: #373737;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
   opacity: 0;
   transform: translateY(10px);
   pointer-events: none;
@@ -82,11 +83,12 @@ html {
 }
 
 .ecobank-toast.success {
-  background: #35680d;
+  background: #8bc34a;
+  color: #0b1204;
 }
 
 .ecobank-toast.error {
-  background: #ba1a1a;
+  background: #aa3650;
 }
 
 /* Modal animation */
@@ -138,6 +140,138 @@ html {
   height: 6px;
 }
 .table-scroll::-webkit-scrollbar-thumb {
-  background: #c2c9b7;
+  background: #4a4a4a;
   border-radius: 9999px;
+}
+
+/* Kartu gradien hijau. Teks putih selalu di sisi gelap (kiri dan atas). */
+.eco-gradient {
+  background: radial-gradient(110% 130% at 100% 115%, #8bc34a 0%, #558b2f 28%, #245100 58%, #142a08 100%);
+}
+
+/* Panah select dan centang checkbox bawaan plugin forms terlalu gelap / terlalu terang di tema ini */
+body select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a3a3a3' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+body [type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='%230b1204' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+:focus-visible {
+  outline: 2px solid #8bc34a;
+  outline-offset: 2px;
+}
+
+/* Grafik batang berat setoran */
+.chart-plot {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  margin: 12px 0 24px 32px;
+}
+
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #2a2a2a;
+}
+
+.chart-grid span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: #a3a3a3;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.chart-col {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-bar {
+  width: 55%;
+  max-width: 20px;
+  border-radius: 4px 4px 0 0;
+  background: #8bc34a;
+  transition: height 240ms ease-out;
+}
+
+.chart-col:hover .chart-bar {
+  background: #b5e07e;
+}
+
+.chart-label {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 10px;
+  line-height: 1;
+  color: #a3a3a3;
+}
+
+.chart-tip {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f0f0f;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+
+.chart-tip.kiri {
+  left: 0;
+  transform: none;
+}
+
+.chart-tip.kanan {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.chart-tip strong,
+.chart-tip span {
+  display: block;
+}
+
+.chart-tip strong {
+  font-weight: 600;
+}
+
+.chart-col:hover .chart-tip {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }

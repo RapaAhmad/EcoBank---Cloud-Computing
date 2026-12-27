@@ -32,7 +32,6 @@
     ],
   };
 
-  const BAR_COLORS = ["bg-deep-leaf", "bg-fresh-eco", "bg-lime-accent", "bg-light-primary-container"];
   const MONTHS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
   let onlineMode = false;
@@ -330,9 +329,9 @@
   const VALID_VIEWS = ["dashboard", "setoran", "riwayat", "nasabah", "kategori", "tukar"];
   const ADMIN_VIEWS = ["setoran", "nasabah"];
   const ACTIVE_NAV_CLASSES =
-    "nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT bg-eco-tint text-light-primary font-label text-label-lg w-full text-left";
+    "nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded bg-light-on-surface text-light-surface font-label text-label-lg w-full text-left";
   const IDLE_NAV_CLASSES =
-    "nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left";
+    "nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left";
 
   const VIEW_TITLES = {
     dashboard: "Admin Dashboard — EcoBank",
@@ -371,7 +370,7 @@
   let currentModalSubmit = null;
 
   const INPUT_CLS =
-    "w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none";
+    "w-full px-gutter-md py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none";
 
   function openModal(title, fieldNodes, onSubmit) {
     if (!modalBackdrop || !modalForm) return;
@@ -383,13 +382,13 @@
       { class: "flex items-center justify-end gap-gutter-sm pt-2 border-t border-light-surface-container mt-1" },
       el("button", {
         type: "button",
-        class: "px-gutter-lg py-2.5 rounded-DEFAULT bg-eco-tint text-light-on-secondary-container border border-light-outline-variant font-label text-label-sm hover:bg-eco-tint-strong transition-colors duration-state-change",
+        class: "px-gutter-lg py-2.5 rounded bg-eco-tint text-light-on-secondary-container border border-light-outline-variant font-label text-label-sm hover:bg-eco-tint-strong transition-colors duration-state-change",
         text: "Batal",
         onClick: closeModal,
       }),
       el("button", {
         type: "submit",
-        class: "px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors duration-state-change",
+        class: "px-gutter-lg py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors duration-state-change",
         text: "Simpan",
       })
     );
@@ -484,14 +483,14 @@
         dashTiles.appendChild(
           el(
             "div",
-            { class: "rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col items-center justify-center text-center gap-gutter-xs" },
+            { class: "rounded bg-light-surface-container-low px-3 py-2.5 flex items-center gap-3 min-w-0" },
+            el("div", { class: "w-10 h-10 shrink-0 rounded-full bg-eco-tint text-light-primary flex items-center justify-center" }, svgWasteIcon(k.kode_ikon)),
             el(
               "div",
-              { class: "w-11 h-11 rounded-full bg-light-surface-container-lowest text-deep-leaf flex items-center justify-center border border-light-outline-variant" },
-              svgWasteIcon(k.kode_ikon)
-            ),
-            el("span", { class: "font-label text-label-sm text-light-on-surface", text: k.jenis }),
-            el("span", { class: "font-mono text-mono-sm text-light-primary tabular-nums", text: `${fmt(k.poin_per_kg)}/kg` })
+              { class: "min-w-0" },
+              el("p", { class: "font-label text-label-lg text-light-on-surface truncate", title: k.jenis, text: k.jenis }),
+              el("p", { class: "font-mono text-body-sm text-light-on-surface-variant tabular-nums", text: `${fmt(k.poin_per_kg)} poin/kg` })
+            )
           )
         );
       });
@@ -500,7 +499,7 @@
     // Dashboard Horizontal Weight Breakdown Bars (Stitch)
     const bdSub = document.getElementById("dashboard-breakdown-sub");
     const bdTotal = document.getElementById("dashboard-breakdown-total");
-    if (bdSub) bdSub.textContent = `Distribusi berat berdasarkan kategori dari total ${fmtKg(totalBerat)}`;
+    if (bdSub) bdSub.textContent = "Porsi tiap kategori dari total";
     if (bdTotal) bdTotal.textContent = fmtKg(totalBerat);
 
     const breakdown = document.getElementById("dashboard-breakdown");
@@ -509,8 +508,7 @@
       if (catTotals.length === 0) {
         breakdown.appendChild(el("p", { class: "text-body-sm text-light-on-surface-variant", text: "Belum ada kategori sampah." }));
       } else {
-        catTotals.forEach((c, idx) => {
-          const colorCls = BAR_COLORS[idx % BAR_COLORS.length];
+        catTotals.forEach((c) => {
           breakdown.appendChild(
             el(
               "div",
@@ -523,8 +521,8 @@
               ),
               el(
                 "div",
-                { class: "w-full h-3 rounded-full bg-light-surface-container overflow-hidden" },
-                el("div", { class: `h-full rounded-full ${colorCls} transition-all duration-300`, style: `width: ${c.pct}%;` })
+                { class: "w-full h-1.5 rounded-full bg-light-surface-container-highest overflow-hidden" },
+                el("div", { class: `h-full rounded-full bg-light-primary transition-all duration-300`, style: `width: ${c.pct}%;` })
               )
             )
           );
@@ -547,7 +545,7 @@
             el(
               "tr",
               { class: "hover:bg-light-surface-container-low/60 transition-colors duration-state-change" },
-              el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap", text: s.id }),
+              el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: s.id }),
               el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: s.nasabah_nama }),
               el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface-variant whitespace-nowrap", text: s.kategori_jenis }),
               el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap", text: fmtKg(s.berat_kg) }),
@@ -582,14 +580,14 @@
         katCards.appendChild(
           el(
             "article",
-            { class: "h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-md" },
+            { class: "h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md" },
             el(
               "div",
               { class: "flex flex-col gap-gutter-sm" },
               el(
                 "div",
                 { class: "flex items-center justify-between" },
-                el("div", { class: "w-11 h-11 rounded-DEFAULT bg-eco-tint text-deep-leaf flex items-center justify-center" }, svgWasteIcon(k.kode_ikon)),
+                el("div", { class: "w-11 h-11 rounded bg-eco-tint text-light-primary flex items-center justify-center" }, svgWasteIcon(k.kode_ikon)),
                 el("span", { class: "font-mono text-mono-sm text-light-on-surface-variant", text: k.id })
               ),
               el("h2", { class: "font-headline text-title-md text-light-on-surface", text: k.jenis }),
@@ -619,7 +617,7 @@
             el(
               "tr",
               { class: "hover:bg-light-surface-container-low/60 transition-colors duration-state-change" },
-              el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap", text: k.id }),
+              el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: k.id }),
               el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: k.jenis }),
               el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface tabular-nums whitespace-nowrap", text: fmtKg(k.berat) }),
               el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-md text-light-primary tabular-nums text-right whitespace-nowrap", text: fmt(k.poin_per_kg) }),
@@ -631,12 +629,99 @@
     }
 
     populateSelects();
+    renderChartSetoran();
     renderRiwayat();
     renderNasabah();
     renderPenukaran();
     updateSetoranPreview();
     updateTukarPreview();
   }
+
+  // Kelompokkan berat setoran per hari (14 hari) atau per bulan (setahun),
+  // berakhir di tanggal setoran terakhir supaya grafik tidak kosong saat lama tidak ada setoran.
+  function dataChartSetoran(rentang) {
+    const terakhir = state.setoran.reduce((max, s) => (s.tanggal > max ? s.tanggal : max), "");
+    if (!terakhir) return null;
+    const tahun = terakhir.slice(0, 4);
+    const titik = [];
+    if (rentang === "bulan") {
+      MONTHS_ID.forEach((nama, i) => {
+        titik.push({ kunci: `${tahun}-${String(i + 1).padStart(2, "0")}`, label: nama, judul: `${nama} ${tahun}` });
+      });
+    } else {
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(`${terakhir.slice(0, 10)}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() - i);
+        const iso = d.toISOString().slice(0, 10);
+        titik.push({ kunci: iso, label: String(d.getUTCDate()), judul: fmtTanggal(iso) });
+      }
+    }
+    titik.forEach((t) => {
+      const rows = state.setoran.filter((s) => String(s.tanggal).startsWith(t.kunci));
+      t.berat = Number(rows.reduce((a, s) => a + Number(s.berat_kg || 0), 0).toFixed(2));
+      t.jumlah = rows.length;
+    });
+    const sub = rentang === "bulan" ? `Per bulan, tahun ${tahun} (kg)` : `${titik[0].judul} – ${titik[13].judul} (kg)`;
+    return { titik, sub };
+  }
+
+  function renderChartSetoran() {
+    const box = document.getElementById("chart-setoran");
+    const sub = document.getElementById("chart-sub");
+    if (!box) return;
+    box.innerHTML = "";
+    const data = dataChartSetoran(document.getElementById("chart-range")?.value);
+    if (!data) {
+      sub.textContent = "";
+      box.appendChild(el("p", { class: "m-auto py-8 text-body-md text-light-on-surface-variant", text: "Belum ada setoran untuk ditampilkan." }));
+      return;
+    }
+    sub.textContent = data.sub;
+
+    // Sumbu 0..maks dengan 4 langkah bulat (1/2/2,5/5 x 10^n)
+    const maks = Math.max(...data.titik.map((t) => t.berat));
+    const kasar = maks / 4 || 1;
+    const pangkat = 10 ** Math.floor(Math.log10(kasar));
+    const langkah = [1, 2, 2.5, 5, 10].map((m) => m * pangkat).find((l) => l >= kasar - 1e-9);
+    const atas = langkah * 4;
+
+    const plot = el("div", { class: "chart-plot", "aria-hidden": "true" });
+    for (let i = 0; i <= 4; i++) {
+      plot.appendChild(el("div", { class: "chart-grid", style: `bottom: ${i * 25}%` }, el("span", { text: fmt(langkah * i) })));
+    }
+    const bars = el("div", { class: "chart-bars" });
+    data.titik.forEach((t, i) => {
+      const sisi = i < 3 ? " kiri" : i > data.titik.length - 4 ? " kanan" : "";
+      bars.appendChild(
+        el(
+          "div",
+          { class: "chart-col" },
+          el("div", { class: "chart-bar", style: `height: ${(t.berat / atas) * 100}%` }),
+          el(
+            "div",
+            { class: `chart-tip${sisi}`, style: `bottom: min(${(t.berat / atas) * 100}% + 8px, 100% - 44px)` },
+            el("strong", { text: t.judul }),
+            el("span", { text: t.jumlah ? `${fmtKg(t.berat)} dari ${t.jumlah} setoran` : "Tidak ada setoran" })
+          ),
+          el("span", { class: "chart-label", text: t.label })
+        )
+      );
+    });
+    plot.appendChild(bars);
+    box.appendChild(plot);
+
+    // Versi tabel untuk pembaca layar
+    box.appendChild(
+      el(
+        "table",
+        { class: "sr-only" },
+        el("caption", { text: `Berat setoran, ${data.sub}` }),
+        el("tbody", {}, ...data.titik.map((t) => el("tr", {}, el("th", { scope: "row", text: t.judul }), el("td", { text: fmtKg(t.berat) }))))
+      )
+    );
+  }
+
+  document.getElementById("chart-range")?.addEventListener("change", renderChartSetoran);
 
   function populateSelects() {
     const setoranNasabah = document.getElementById("setoran-nasabah");
@@ -692,7 +777,7 @@
         el(
           "tr",
           { class: "hover:bg-light-surface-container-low/60 transition-colors duration-state-change" },
-          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap", text: s.id }),
+          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: s.id }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: fmtTanggal(s.tanggal) }),
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: s.nasabah_nama }),
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface-variant whitespace-nowrap", text: s.kategori_jenis }),
@@ -723,7 +808,7 @@
         el(
           "tr",
           { class: "hover:bg-light-surface-container-low/60 transition-colors duration-state-change" },
-          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap", text: n.id }),
+          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: n.id }),
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: n.nama }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: n.no_hp }),
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface-variant whitespace-nowrap", text: n.alamat || "-" }),
@@ -750,7 +835,7 @@
         el(
           "tr",
           { class: "hover:bg-light-surface-container-low/60 transition-colors duration-state-change" },
-          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap", text: p.id }),
+          el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: p.id }),
           el("td", { class: "py-3.5 px-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums whitespace-nowrap", text: fmtTanggal(p.tanggal) }),
           el("td", { class: "py-3.5 px-gutter-md font-body text-body-md text-light-on-surface whitespace-nowrap", text: p.nasabah_nama }),
           el("td", { class: "py-3.5 px-gutter-md whitespace-nowrap" }, el("span", { class: "px-2.5 py-1 rounded-full bg-eco-tint text-light-on-secondary-container font-label text-label-sm", text: p.tujuan })),
@@ -1151,7 +1236,7 @@
     const sub = document.getElementById("auth-sub");
 
     const activeTabCls =
-      "px-gutter-md py-2 rounded-sm bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm transition-colors duration-state-change";
+      "px-gutter-md py-2 rounded-sm bg-light-on-surface text-light-surface font-label text-label-sm shadow-sm transition-colors duration-state-change";
     const idleTabCls =
       "px-gutter-md py-2 rounded-sm text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface transition-colors duration-state-change";
 
@@ -1250,7 +1335,7 @@
       grid.appendChild(
         el(
           "article",
-          { class: "h-full bg-light-surface-container-lowest rounded-lg p-gutter-xl border border-light-outline-variant shadow-sm flex flex-col items-center text-center gap-gutter-md" },
+          { class: "h-full bg-light-surface-container-lowest rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-md" },
           el(
             "div",
             { class: "w-16 h-16 rounded-full bg-eco-tint text-light-primary border border-light-outline-variant flex items-center justify-center font-headline text-headline-md", text: initials }
