@@ -9,6 +9,7 @@ Aplikasi web **Bank Sampah Digital (EcoBank)** dengan desain antarmuka hasil eks
   - `auth.html` — Halaman split-card `Masuk` & `Daftar` menggunakan **No. HP** sesuai rancangan Tugas 10.
   - `team.html` — Halaman khusus **Profil Tim Pengembang** memuat **Nama & NIM** keempat anggota kelompok **Cloud Gang** (syarat Tugas 12).
   - `tailwind-config.js` — Token warna (nilai tema gelap dan terang ada di `style.css`), font (`Inter`), radius, dan spacing.
+  - `logo.png`, `favicon.png` — Logo EcoBank (latar transparan) dan ikon tab browser.
   - `theme.js` — Tombol mode gelap/terang; pilihan tersimpan di browser, bawaannya gelap.
   - `style.css` — Style pendamping (Material Symbols, animasi modal, toast, dan badge status API).
   - `config.js` — Pengaturan `API_BASE_URL` (otomatis ke `http://localhost:3000` saat lokal dan beralih ke Mode Demo Statis saat di Vercel tanpa back-end publik).

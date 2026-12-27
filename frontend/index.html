@@ -9,6 +9,7 @@
   <script src="tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -16,13 +17,8 @@
     <!-- Mobile Topbar -->
     <div class="lg:hidden sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-            </svg>
-        </div>
-        <span class="font-headline text-title-md text-light-on-surface">EcoBank</span>
+        <img src="logo.png" alt="" width="128" height="128" class="w-9 h-9 shrink-0">
+        <span class="font-headline text-title-md text-light-on-surface font-semibold"><span class="text-light-primary">Eco</span>Bank</span>
       </a>
       <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" class="w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-low">
         <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
@@ -37,14 +33,9 @@
       <div class="flex flex-col gap-gutter-xl">
         <div class="flex items-center justify-between gap-2">
           <a href="index.html" class="flex items-center gap-gutter-sm">
-            <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-            </svg>
-            </div>
+            <img src="logo.png" alt="" width="128" height="128" class="w-10 h-10 shrink-0">
             <div>
-              <span class="font-headline text-headline-md text-light-on-surface block leading-tight">EcoBank</span>
+              <span class="font-headline text-headline-md text-light-on-surface block leading-tight font-semibold"><span class="text-light-primary">Eco</span>Bank</span>
               <span class="font-body text-body-sm text-light-on-surface-variant block whitespace-nowrap">Bank Sampah Digital</span>
             </div>
           </a>
