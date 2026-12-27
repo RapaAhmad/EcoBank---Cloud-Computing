@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>Profil Tim — EcoBank</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface flex flex-col lg:flex-row">
+    <!-- Mobile Topbar -->
+    <div class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+        </div>
+        <span class="font-headline text-title-md text-light-on-surface">EcoBank</span>
+      </a>
+      <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" class="w-10 h-10 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-charcoal-forest/40 z-40 lg:hidden"></div>
+
+    <!-- Persistent Left Sidebar (Stitch) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-screen p-gutter-lg -translate-x-full transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-2">
+          <a href="index.html" class="flex items-center gap-gutter-sm px-2">
+            <div class="w-10 h-10 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+            </div>
+            <div>
+              <span class="font-headline text-headline-md text-light-on-surface block leading-tight">EcoBank</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block">Bank Sampah Digital</span>
+            </div>
+          </a>
+          <button type="button" id="mobile-menu-close" aria-label="Tutup menu" class="lg:hidden w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Navigasi Utama">
+          <a href="index.html#dashboard" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Dashboard</span></a>
+          <a href="index.html#setoran" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span><span>Catat Setoran</span></a>
+          <a href="index.html#riwayat" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span>Riwayat Setoran</span></a>
+          <a href="index.html#nasabah" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span>Data Nasabah</span></a>
+          <a href="index.html#kategori" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">recycling</span><span>Kategori Sampah</span></a>
+          <a href="index.html#tukar" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">redeem</span><span>Tukar Poin</span></a>
+          <a href="team.html" aria-current="page" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT bg-eco-tint text-light-primary font-label text-label-lg w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span><span>Profil Tim</span></a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-surface-container flex flex-col gap-gutter-sm mt-gutter-lg">
+        <div class="px-2">
+          <span id="api-status" class="api-badge">Mode Demo Statis</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-eco-tint-strong text-light-primary flex items-center justify-center font-label text-label-sm shrink-0">AD</div>
+          <div class="min-w-0">
+            <span id="sidebar-user-name" class="font-label text-label-sm text-light-on-surface block truncate">Admin EcoBank</span>
+            <span id="sidebar-user-sub" class="font-body text-body-sm text-light-on-surface-variant block truncate">Unit Pengelola</span>
+          </div>
+        </div>
+        <a id="sidebar-auth-action" href="auth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container font-label text-label-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span id="sidebar-auth-label">Masuk / Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl max-w-[1160px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Organic Green Hill Header Banner -->
+      <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="relative z-10 flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Profil Tim Pengembang</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">Kelompok Cloud Gang · Kelas IF-48-03 · S1 Informatika, Universitas Telkom (2026)</p>
+        </div>
+        <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+      </header>
+
+      <!-- 4 Clean Member Cards with Name and NIM Only -->
+      <section id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch" aria-label="Daftar Anggota Tim"></section>
+    </main>
+  </div>
+
+  <div id="toast" class="ecobank-toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

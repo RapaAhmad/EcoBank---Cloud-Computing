@@ -1,0 +1,138 @@
+/* EcoBank — Companion Styles (Stitch Design System) */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Status pill inside sidebar */
+.api-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #fef5e7;
+  color: #8f5400;
+  border: 1px solid #f2dca8;
+  width: fit-content;
+}
+
+.api-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.api-badge.online {
+  background: #ecf5e4;
+  color: #245100;
+  border-color: #c2d9ae;
+}
+
+/* Toast notification */
+.ecobank-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 90;
+  max-width: 360px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1f2d21;
+  box-shadow: 0 12px 28px rgba(31, 45, 33, 0.22);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+.ecobank-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ecobank-toast.success {
+  background: #35680d;
+}
+
+.ecobank-toast.error {
+  background: #ba1a1a;
+}
+
+/* Modal animation */
+.modal-overlay {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-overlay .modal-card {
+  transform: translateY(8px) scale(0.985);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.modal-overlay.open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+/* View transition */
+.view-section {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeSlideIn 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.view-section.active {
+  display: flex;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle horizontal scrollbar for mobile tables */
+.table-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.table-scroll::-webkit-scrollbar-thumb {
+  background: #c2c9b7;
+  border-radius: 9999px;
+}

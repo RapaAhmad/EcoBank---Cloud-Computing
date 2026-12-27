@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>Admin Dashboard — EcoBank</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen bg-light-surface flex flex-col lg:flex-row">
+    <!-- Mobile Topbar -->
+    <div class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-md py-3 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+        </div>
+        <span class="font-headline text-title-md text-light-on-surface">EcoBank</span>
+      </a>
+      <button type="button" id="mobile-menu-btn" aria-label="Buka menu navigasi" class="w-10 h-10 rounded-DEFAULT border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface flex items-center justify-center hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+      </button>
+    </div>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-charcoal-forest/40 z-40 lg:hidden"></div>
+
+    <!-- Persistent Left Sidebar (Stitch) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-screen p-gutter-lg -translate-x-full transition-transform duration-200 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-2">
+          <a href="index.html" class="flex items-center gap-gutter-sm px-2">
+            <div class="w-10 h-10 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+            </div>
+            <div>
+              <span class="font-headline text-headline-md text-light-on-surface block leading-tight">EcoBank</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant block">Bank Sampah Digital</span>
+            </div>
+          </a>
+          <button type="button" id="mobile-menu-close" aria-label="Tutup menu" class="lg:hidden w-8 h-8 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Navigasi Utama">
+          <button type="button" data-view="dashboard" aria-current="page" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT bg-eco-tint text-light-primary font-label text-label-lg w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Dashboard</span></button>
+          <button type="button" data-view="setoran" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span><span>Catat Setoran</span></button>
+          <button type="button" data-view="riwayat" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span>Riwayat Setoran</span></button>
+          <button type="button" data-view="nasabah" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span>Data Nasabah</span></button>
+          <button type="button" data-view="kategori" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">recycling</span><span>Kategori Sampah</span></button>
+          <button type="button" data-view="tukar" class="nav-item flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">redeem</span><span>Tukar Poin</span></button>
+          <a href="team.html" class="flex items-center gap-gutter-md px-3 py-2.5 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change w-full text-left"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">badge</span><span>Profil Tim</span></a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-surface-container flex flex-col gap-gutter-sm mt-gutter-lg">
+        <div class="px-2">
+          <span id="api-status" class="api-badge">Mode Demo Statis</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-eco-tint-strong text-light-primary flex items-center justify-center font-label text-label-sm shrink-0">AD</div>
+          <div class="min-w-0">
+            <span id="sidebar-user-name" class="font-label text-label-sm text-light-on-surface block truncate">Admin EcoBank</span>
+            <span id="sidebar-user-sub" class="font-body text-body-sm text-light-on-surface-variant block truncate">Unit Pengelola</span>
+          </div>
+        </div>
+        <a id="sidebar-auth-action" href="auth.html" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container font-label text-label-sm transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span id="sidebar-auth-label">Masuk / Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl max-w-[1160px] w-full mx-auto">
+
+      <!-- VIEW 1: DASHBOARD -->
+      <div id="view-dashboard" class="view-section active">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Dashboard Admin</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Ringkasan operasional bank sampah, distribusi kategori, dan setoran terbaru.</p>
+          </div>
+          <div class="relative z-10 flex items-center gap-gutter-md shrink-0 flex-wrap">
+            <span id="dashboard-period-pill" class="px-3 py-1.5 rounded-full bg-eco-tint text-light-on-secondary-container font-label text-label-sm">Desember 2026</span>
+            <button type="button" data-go="setoran" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+              <span>Catat Setoran</span>
+            </button>
+          </div>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <!-- KPI Cards Row -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch" aria-label="Metrik Utama">
+          <article class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-lg text-light-on-surface-variant">Total Poin</h2>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-eco-tint text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stars</span>
+              </span>
+            </header>
+            <div>
+              <p id="kpi-poin" class="font-mono text-mono-lg text-light-on-surface tabular-nums">45.000</p>
+              <p id="kpi-poin-sub" class="font-body text-body-sm text-light-on-surface-variant">Total poin aktif seluruh nasabah</p>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-lg text-light-on-surface-variant">Total Sampah</h2>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-eco-tint text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">scale</span>
+              </span>
+            </header>
+            <div>
+              <p id="kpi-berat" class="font-mono text-mono-lg text-light-on-surface tabular-nums">17,5 kg</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Akumulasi sampah terpilah masuk</p>
+            </div>
+          </article>
+
+          <article class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-lg text-light-on-surface-variant">Jumlah Nasabah</h2>
+              <span class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-eco-tint text-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+              </span>
+            </header>
+            <div>
+              <p id="kpi-nasabah" class="font-mono text-mono-lg text-light-on-surface tabular-nums">4</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Nasabah aktif terdaftar</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Category Icon Grid + Horizontal Weight Breakdown Bars -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <div class="lg:col-span-5 bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Kategori Sampah</h2>
+              <button type="button" data-go="kategori" class="font-label text-label-sm text-light-primary hover:underline">Kelola</button>
+            </div>
+            <div id="dashboard-category-tiles" class="grid grid-cols-2 gap-gutter-md flex-1"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface">Rincian Berat Sampah</h2>
+                <p id="dashboard-breakdown-sub" class="font-body text-body-sm text-light-on-surface-variant">Distribusi berat berdasarkan kategori dari total 17,5 kg</p>
+              </div>
+              <span id="dashboard-breakdown-total" class="font-mono text-mono-md text-light-primary tabular-nums shrink-0">17,5 kg</span>
+            </div>
+            <div id="dashboard-breakdown" class="flex flex-col gap-gutter-md"></div>
+          </div>
+        </section>
+
+        <!-- Recent Deposits Table -->
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Setoran Terbaru</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Aktivitas pencatatan setoran sampah terakhir</p>
+            </div>
+            <button type="button" data-go="riwayat" class="font-label text-label-sm text-light-primary hover:underline shrink-0">Lihat Semua Riwayat</button>
+          </div>
+          <div class="w-full overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">ID</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nasabah</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Kategori</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Berat</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-recent-body" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 2: CATAT SETORAN -->
+      <div id="view-setoran" class="view-section">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Catat Setoran Sampah</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Input setoran baru nasabah dengan kalkulasi poin otomatis berdasarkan berat.</p>
+          </div>
+          <span id="next-setoran-pill" class="relative z-10 px-3 py-1.5 rounded-full bg-eco-tint text-light-on-secondary-container font-mono text-mono-sm w-fit">ID Berikutnya: SET-006</span>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <section class="lg:col-span-7 bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+            <h2 class="font-headline text-headline-md text-light-on-surface">Formulir Setoran</h2>
+            <form id="form-setoran" class="flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-light-on-surface">Pilih Nasabah</span>
+                <select id="setoran-nasabah" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span class="font-label text-label-lg text-light-on-surface">Kategori Sampah</span>
+                <select id="setoran-kategori" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></select>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs w-full">
+                  <span class="font-label text-label-lg text-light-on-surface">Berat Sampah (kg)</span>
+                  <input id="setoran-berat" type="number" step="0.5" min="0.1" value="2.5" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs w-full">
+                  <span class="font-label text-label-lg text-light-on-surface">Tanggal Setor</span>
+                  <input id="setoran-tanggal" type="date" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                </label>
+              </div>
+
+              <!-- Live Points Calculation Preview -->
+              <div class="rounded-lg bg-eco-tint border border-light-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-secondary-container uppercase tracking-wider">Pratinjau Estimasi Poin</span>
+                  <span id="setoran-formula" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2,5 kg × 3.000 poin/kg</span>
+                </div>
+                <div class="text-right">
+                  <span id="setoran-preview" class="font-mono text-mono-lg text-light-primary tabular-nums block">+7.500</span>
+                  <span class="font-label text-label-sm text-light-on-secondary-container">Poin Masuk</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-gutter-md pt-gutter-xs">
+                <button id="btn-reset-setoran" type="reset" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-eco-tint text-light-on-secondary-container border border-light-outline-variant font-label text-label-lg hover:bg-eco-tint-strong transition-colors duration-state-change">Atur Ulang</button>
+                <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Simpan Setoran</button>
+              </div>
+            </form>
+          </section>
+
+          <aside class="lg:col-span-5 bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Daftar Harga Poin</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Acuan nilai tukar poin per kilogram sampah terpilah.</p>
+            </div>
+            <div class="w-full overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                    <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Kategori</th>
+                    <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin / kg</th>
+                  </tr>
+                </thead>
+                <tbody id="pricelist-body" class="divide-y divide-light-surface-container"></tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- VIEW 3: RIWAYAT SETORAN (CRUD) -->
+      <div id="view-riwayat" class="view-section">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Riwayat Setoran</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Kelola seluruh catatan transaksi setoran sampah nasabah.</p>
+          </div>
+          <button type="button" data-go="setoran" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+            <span>Tambah Setoran</span>
+          </button>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="relative flex items-center w-full sm:max-w-md">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-riwayat" type="search" placeholder="Cari ID setoran, nama nasabah, atau kategori..." class="w-full pl-10 pr-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </div>
+            <span id="riwayat-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Menampilkan 5 transaksi</span>
+          </div>
+
+          <div class="w-full overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">ID Setoran</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Tanggal</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nasabah</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Kategori</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Berat</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="riwayat-body" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 4: DATA NASABAH (CRUD) -->
+      <div id="view-nasabah" class="view-section">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Data Nasabah</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Daftar anggota nasabah aktif, akumulasi berat setoran, dan saldo poin.</p>
+          </div>
+          <button id="btn-add-nasabah" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span>
+            <span>Tambah Nasabah</span>
+          </button>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="relative flex items-center w-full sm:max-w-md">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-nasabah" type="search" placeholder="Cari ID atau nama nasabah..." class="w-full pl-10 pr-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </div>
+            <span id="nasabah-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4 Nasabah Terdaftar</span>
+          </div>
+
+          <div class="w-full overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">ID</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nama Nasabah</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">No. Telepon</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Alamat</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Total Setor</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Saldo Poin</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="nasabah-body" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 5: KATEGORI SAMPAH (CRUD) -->
+      <div id="view-kategori" class="view-section">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Kategori Sampah</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Atur jenis sampah daur ulang dan nilai poin per kilogram.</p>
+          </div>
+          <button id="btn-add-kategori" type="button" class="relative z-10 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change w-fit">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+            <span>Tambah Kategori</span>
+          </button>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <section id="kategori-tiles-full" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch" aria-label="Grid Kategori Sampah"></section>
+
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Daftar Lengkap Kategori &amp; Tarif</h2>
+          <div class="w-full overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Kode</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nama Kategori</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Total Terkumpul</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Poin / kg</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kategori-body" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 6: TUKAR POIN -->
+      <div id="view-tukar" class="view-section">
+        <header class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg relative overflow-hidden flex items-center justify-between gap-gutter-lg">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Tukar Poin Nasabah</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Cairkan saldo poin nasabah menjadi uang tunai, voucher belanja, atau sembako.</p>
+          </div>
+          <svg class="absolute right-0 bottom-0 h-24 w-72 pointer-events-none select-none opacity-35" viewBox="0 0 320 96" fill="none" aria-hidden="true">
+          <path d="M40 96 C95 45, 165 80, 230 42 C270 20, 300 40, 320 28 L320 96 Z" fill="#8BC34A"></path>
+          <path d="M100 96 C155 62, 215 88, 275 56 C298 44, 312 56, 320 50 L320 96 Z" fill="#7CB342"></path>
+          <circle cx="248" cy="30" r="11" fill="#558B2F"></circle>
+          <rect x="246.5" y="39" width="3" height="16" rx="1.5" fill="#558B2F"></rect>
+        </svg>
+        </header>
+
+        <!-- Large Green Balance Card -->
+        <section class="bg-light-primary text-light-on-primary rounded-xl p-gutter-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+          <div class="relative z-10 flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-primary-container uppercase tracking-wider">Saldo Poin Tersedia</span>
+            <p id="tukar-saldo-display" class="font-mono text-display-lg text-light-on-primary tabular-nums">15.000 Poin</p>
+            <p id="tukar-nasabah-display" class="font-body text-body-md text-light-on-primary-container">Nasabah terpilih: Budi Santoso (NSB-001) • Setara Rp 15.000</p>
+          </div>
+          <div class="relative z-10 bg-light-on-primary/15 rounded-lg p-gutter-md flex flex-col gap-gutter-xs min-w-[220px]">
+            <span class="font-label text-label-sm text-light-on-primary-container">Sisa Poin Setelah Tukar</span>
+            <span id="tukar-sisa-card" class="font-mono text-mono-lg text-light-on-primary tabular-nums">10.000</span>
+          </div>
+          <svg class="absolute right-0 bottom-0 h-32 w-80 pointer-events-none select-none opacity-35" viewBox="0 0 320 128" fill="none" aria-hidden="true">
+          <path d="M0 110 C80 65, 160 115, 240 72 C280 50, 305 70, 320 60 L320 128 L0 128 Z" fill="#8BC34A"></path>
+          <circle cx="265" cy="48" r="14" fill="#B6F48A"></circle>
+          <rect x="263" y="60" width="4" height="22" rx="2" fill="#ECF5E4"></rect>
+        </svg>
+        </section>
+
+        <!-- Redemption Form -->
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Formulir Penukaran Poin</h2>
+          <form id="form-tukar" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-light-on-surface">Pilih Nasabah</span>
+              <select id="tukar-nasabah" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-light-on-surface">Metode Penukaran</span>
+              <select id="tukar-tujuan" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option value="Tunai Langsung (1 Poin = Rp 1)">Tunai Langsung (1 Poin = Rp 1)</option>
+                <option value="Paket Sembako EcoBank">Paket Sembako EcoBank</option>
+                <option value="Saldo Dompet Digital">Saldo Dompet Digital</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-light-on-surface">Jumlah Poin Ditukar</span>
+              <input id="tukar-jumlah" type="number" step="500" min="500" value="5000" required class="w-full px-gutter-md py-2.5 rounded-DEFAULT bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <div class="rounded-md bg-eco-tint border border-light-outline-variant p-gutter-md flex items-center justify-between gap-3">
+              <div>
+                <span class="font-label text-label-sm text-light-on-secondary-container block">Pratinjau Sisa Poin</span>
+                <span id="tukar-detail" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">15.000 − 5.000</span>
+              </div>
+              <span id="tukar-sisa" class="font-mono text-mono-lg text-light-primary tabular-nums">10.000</span>
+            </div>
+
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">Proses Tukar Poin</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Redemption History -->
+        <section class="bg-light-surface-container-lowest rounded-lg p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Riwayat Penukaran Poin</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Daftar transaksi pencairan poin yang telah berhasil diproses.</p>
+          </div>
+          <div class="w-full overflow-x-auto table-scroll">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">ID</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Tanggal</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Nasabah</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Metode</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Ditukar</th>
+                  <th scope="col" class="py-3 px-gutter-md font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider text-right">Sisa Poin</th>
+                </tr>
+              </thead>
+              <tbody id="penukaran-body" class="divide-y divide-light-surface-container"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- CRUD Edit / Create Modal (Stitch Style) -->
+  <div id="modal-backdrop" class="modal-overlay fixed inset-0 z-[70] bg-charcoal-forest/45 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card w-full max-w-md bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-3 border-b border-light-surface-container pb-3">
+        <h3 id="modal-title" class="font-headline text-headline-md text-light-on-surface">Edit Data</h3>
+        <button id="modal-close" type="button" aria-label="Tutup dialog" class="w-8 h-8 rounded-sm bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="modal-form" class="flex flex-col gap-gutter-md"></form>
+    </div>
+  </div>
+
+  <div id="toast" class="ecobank-toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
