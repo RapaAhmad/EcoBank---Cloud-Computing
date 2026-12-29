@@ -1,5 +1,8 @@
 # EcoBank — Kelompok Cloud Gang (IF-48-03)
 
+**EcoBank** adalah aplikasi web **Bank Sampah Digital** untuk memudahkan pengelolaan transaksi bank sampah antara admin dan nasabah. Melalui aplikasi ini, admin dapat mencatat setoran sampah, menghitung poin otomatis berdasarkan kategori dan berat, serta mengelola data nasabah dan kategori sampah, sedangkan nasabah dapat memantau saldo dan menukarkan poin yang terkumpul.
+
+Front-end aplikasi terintegrasi dengan back-end HTTP REST API berbasis **Node.js + Express** (tanpa database fisik; seluruh data disimpan sementara dalam objek JSON/Dictionary di memori server sesuai ketentuan Tugas 9 & 10), dan otomatis beralih ke **Mode Demo Statis** saat diakses tanpa server back-end.
 ## Struktur Folder
 - `backend/` — Server HTTP REST API (**Node.js + Express**, CORS aktif, hashing password dengan built-in `crypto`).
 - `frontend/` — Antarmuka web statis (**HTML, Tailwind CSS via CDN, Vanilla JS**) mengikuti design system EcoBank dari Google Stitch:
