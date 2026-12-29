@@ -1,7 +1,5 @@
 # EcoBank — Kelompok Cloud Gang (IF-48-03)
 
-Aplikasi web **Bank Sampah Digital (EcoBank)** dengan desain antarmuka hasil ekspor **Google Stitch** yang sudah terintegrasi penuh ke back-end HTTP REST API **Node.js + Express** (tanpa database, data disimpan sementara dalam objek JSON/Dict di memori sesuai aturan Tugas 9 & 10).
-
 ## Struktur Folder
 - `backend/` — Server HTTP REST API (**Node.js + Express**, CORS aktif, hashing password dengan built-in `crypto`).
 - `frontend/` — Antarmuka web statis (**HTML, Tailwind CSS via CDN, Vanilla JS**) mengikuti design system EcoBank dari Google Stitch:
