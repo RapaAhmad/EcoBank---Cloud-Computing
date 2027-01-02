@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm run build:config",
+  "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false
 }

@@ -1,10 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const config = require("./config");
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
-const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
+const PORT = config.port;
+const HOST = config.host;
+const CORS_ORIGIN = config.corsOrigin;
 
 app.use(
   cors({
@@ -14,6 +16,16 @@ app.use(
   })
 );
 app.use(express.json());
+
+if (config.logRequests) {
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on("finish", () => {
+      console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} (${Date.now() - start}ms)`);
+    });
+    next();
+  });
+}
 
 // Helper hash password menggunakan built-in Node.js crypto (tanpa dependency tambahan)
 function hashPassword(password) {
@@ -59,17 +71,17 @@ const db = {
     {
       id: "USR-001",
       nama: "Admin EcoBank",
-      no_hp: "08000000000",
+      no_hp: config.adminNoHp,
       role: "admin",
-      password_hash: hashPassword(process.env.ADMIN_PASSWORD || "admin123"),
+      password_hash: hashPassword(config.adminPassword),
     },
     {
       id: "USR-002",
       nama: "Budi Santoso",
-      no_hp: "08123456789",
+      no_hp: config.demoNasabahNoHp,
       role: "nasabah",
       nasabah_id: "NSB-001",
-      password_hash: hashPassword("budi123"),
+      password_hash: hashPassword(config.demoNasabahPassword),
     },
   ],
 };
@@ -160,8 +172,8 @@ function enrichNasabah(n) {
   };
 }
 
-// --- SESI LOGIN (token acak di memori, berlaku 8 jam) ---
-const MASA_SESI_MS = 8 * 60 * 60 * 1000;
+// --- SESI LOGIN (token acak di memori, durasi mengikuti SESSION_TTL_HOURS) ---
+const MASA_SESI_MS = config.sessionTtlMs;
 const sesiLogin = new Map(); // token -> { userId, berakhir }
 
 function buatSesi(user) {
@@ -199,6 +211,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     service: "ecobank-backend",
+    environment: config.nodeEnv,
     mode: "in-memory-json",
     timestamp: new Date().toISOString(),
   });
@@ -557,6 +570,13 @@ app.use((req, res) => {
   res.status(404).json({ error: `Endpoint ${req.method} ${req.path} tidak ditemukan.` });
 });
 
-app.listen(PORT, () => {
-  console.log(`EcoBank Backend API berjalan di http://localhost:${PORT} (mode: in-memory JSON)`);
+if (config.isProduction && config.adminPassword === "admin123") {
+  console.warn("[PERINGATAN] ADMIN_PASSWORD masih memakai nilai default di lingkungan production. Segera ubah melalui environment variable.");
+}
+
+app.listen(PORT, HOST, () => {
+  console.log(
+    `EcoBank Backend API berjalan di http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT} ` +
+      `(env: ${config.nodeEnv}, cors: ${CORS_ORIGIN}, sessionTTL: ${config.sessionTtlHours}h, mode: in-memory JSON)`
+  );
 });

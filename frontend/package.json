@@ -1,0 +1,18 @@
+{
+  "name": "ecobank-frontend",
+  "version": "1.0.0",
+  "description": "Frontend web aplikasi Bank Sampah Digital EcoBank (Twelve-Factor App: Dependencies & Config) - Cloud Gang IF-48-03",
+  "main": "server.js",
+  "scripts": {
+    "build:config": "node scripts/generate-config.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

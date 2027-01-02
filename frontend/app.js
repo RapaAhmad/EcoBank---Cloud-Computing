@@ -1,5 +1,8 @@
 (function () {
-  const API_BASE = (window.ECOBANK_CONFIG && window.ECOBANK_CONFIG.API_BASE_URL) || "";
+  const RUNTIME_CONFIG = window.ECOBANK_CONFIG || {};
+  const API_BASE = String(RUNTIME_CONFIG.API_BASE_URL || "").replace(/\/+$/, "");
+  const API_TIMEOUT_MS = Number(RUNTIME_CONFIG.API_TIMEOUT_MS) || 8000;
+  const ENABLE_DEMO_FALLBACK = RUNTIME_CONFIG.ENABLE_DEMO_FALLBACK !== false;
 
   // Initial demo data mirroring backend & Tugas 9-10 (digunakan bila backend tidak aktif / di Vercel statis).
   // Total berat awal: 17,5 kg | Total poin awal: 45.000 poin | 4 Nasabah | 5 Transaksi
@@ -134,22 +137,29 @@
 
   async function apiRequest(path, options = {}) {
     const token = getSavedUser()?.token;
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(options.headers || {}),
-      },
-    });
-    const body = await res.json().catch(() => ({}));
-    if (res.status === 401 && path !== "/api/auth/login") {
-      // Token tidak ada, kedaluwarsa, atau backend baru di-restart.
-      clearSession();
-      window.location.replace("auth.html#sesi-berakhir");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    try {
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        signal: options.signal || controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options.headers || {}),
+        },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401 && path !== "/api/auth/login") {
+        // Token tidak ada, kedaluwarsa, atau backend baru di-restart.
+        clearSession();
+        window.location.replace("auth.html#sesi-berakhir");
+      }
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      return body;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
-    return body;
   }
 
   function setStatusBadge(isOnline) {
@@ -159,7 +169,7 @@
       badge.textContent = "API Online (HTTP)";
       badge.className = "api-badge online";
     } else {
-      badge.textContent = "Mode Demo Statis";
+      badge.textContent = ENABLE_DEMO_FALLBACK ? "Mode Demo Statis" : "API Offline";
       badge.className = "api-badge";
     }
   }
@@ -313,6 +323,8 @@
       state.setoran = sRes.data;
       state.penukaran = pRes.data;
       state.nextSetoranId = sumRes.data.next_setoran_id;
+    } else if (!ENABLE_DEMO_FALLBACK) {
+      showToast("Backend API tidak dapat dijangkau. Periksa API_BASE_URL di konfigurasi environment.", "error");
     } else {
       if (state.nasabah.length === 0) {
         state.nasabah = demoState.nasabah.map((x) => ({ ...x }));
